@@ -1668,12 +1668,6 @@ emitter::code_t emitter::emitInsCode(instruction ins, insFormat fmt)
     return false;
 }
 
-// true if this 'imm' can be encoded as a input operand to a vector movi instruction
-/*static*/ bool emitter::emitIns_valid_imm_for_movi(INT64 imm, emitAttr elemsize)
-{
-    return false;
-}
-
 // true if this 'imm' can be encoded as a input operand to a fmov instruction
 /*static*/ bool emitter::emitIns_valid_imm_for_fmov(double immDbl)
 {
@@ -1697,18 +1691,6 @@ emitter::code_t emitter::emitInsCode(instruction ins, insFormat fmt)
 //#if 0
     return emitIns_valid_imm_for_add(imm, size);
 //#endif
-}
-
-// true if this 'imm' can be encoded as a input operand to an non-add/sub alu instruction
-/*static*/ bool emitter::emitIns_valid_imm_for_alu(INT64 imm, emitAttr size)
-{
-    return false;
-}
-
-// true if this 'imm' can be encoded as the offset in an unscaled ldr/str instruction
-/*static*/ bool emitter::emitIns_valid_imm_for_unscaled_ldst_offset(INT64 imm)
-{
-    return false;
 }
 
 // true if this 'imm' can be encoded as the offset in a ldr/str instruction
@@ -1735,18 +1717,6 @@ emitter::code_t emitter::emitInsCode(instruction ins, insFormat fmt)
 
     return false; // not encodable
 #endif
-}
-
-// true if this 'imm' can be encoded as a input operand to a ccmp instruction
-/*static*/ bool emitter::emitIns_valid_imm_for_ccmp(INT64 imm)
-{
-    return false;
-}
-
-// true if 'imm' can be encoded as an offset in a ldp/stp instruction
-/*static*/ bool emitter::canEncodeLoadOrStorePairOffset(INT64 imm, emitAttr attr)
-{
-    return false;
 }
 
 /************************************************************************
@@ -1925,21 +1895,6 @@ emitter::code_t emitter::emitInsCode(instruction ins, insFormat fmt)
 
     return wmask;
 #endif
-}
-
-/*****************************************************************************
- *
- *  Check if an immediate can use the left shifted by 12 bits encoding
- *
- *  s390x has no shifted-immediate form of add/sub. Immediates are encoded
- *  directly in the instruction: 16-bit signed (AHI/AGHI), 32-bit signed
- *  (AFI/AGFI), or as a 20-bit signed displacement (LAY). So no immediate
- *  can be encoded by shifting it left by 12 bits.
- */
-
-/*static*/ bool emitter::canEncodeWithShiftImmBy12(INT64 imm)
-{
-    return false;
 }
 
 /*****************************************************************************
