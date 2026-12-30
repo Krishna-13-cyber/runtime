@@ -4454,7 +4454,7 @@ var_types LclVarDsc::GetStackSlotHomeType() const
 #ifdef TARGET_S390X
     if (lvIsParam && !lvIsRegArg)
     {
-        if (lvIsStructField)
+        if (lvIsStructField || (TypeGet() == TYP_STRUCT))
         {
             // Field of a small struct on the stack is accessed with its own size.
             return GetRegisterType();
