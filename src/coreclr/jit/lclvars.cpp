@@ -4456,7 +4456,7 @@ var_types LclVarDsc::GetStackSlotHomeType() const
     {
         if (lvIsStructField || (TypeGet() == TYP_STRUCT))
         {
-            // Field of a small struct on the stack is accessed with its own size.
+            // A small struct on the stack, or a field of one, is accessed with its own size.
             return GetRegisterType();
         }
 

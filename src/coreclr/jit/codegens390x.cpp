@@ -1625,6 +1625,26 @@ void CodeGen::genCodeForLclFld(GenTreeLclFld* tree)
         emit->emitIns_R_S(ins, attr, targetReg, varNum, offs);
     }
 
+    // A struct of 3, 5, 6 or 7 bytes is passed as a register-sized value, right-justified (in the low-order
+    // bytes of the register, the highest address bytes of a stack slot). The load above reads the struct from the
+    // start of the local plus padding, so the value is left-justified. Shift right to drop the padding.
+    if ((offs == 0) && (compiler->lvaGetDesc(varNum)->TypeGet() == TYP_STRUCT))
+    {
+        unsigned lclSize = compiler->lvaLclExactSize(varNum);
+        unsigned fldSize = genTypeSize(targetType);
+
+        if (lclSize < fldSize)
+        {
+            if (targetType == TYP_INT)
+            {
+                // The 32-bit load leaves the upper half of the register untouched; clear it before shifting.
+                emit->emitIns_R_R(INS_llgfr, EA_8BYTE, targetReg, targetReg);
+            }
+            // Constant shift count: B2 = r0, D2 = count (same form as genCodeForShift).
+            emit->emitIns_R_R_S(INS_srlg, EA_8BYTE, targetReg, targetReg, 0, (fldSize - lclSize) * BITS_PER_BYTE);
+        }
+    }
+
     genProduceReg(tree);
 }
 
@@ -4782,11 +4802,11 @@ instruction CodeGen::genGetInsForOper(GenTree* treeNode)
             {
                 if ((attr == EA_8BYTE) || (attr == EA_BYREF))
                 {
-                    ins = INS_ogrk;
+                    ins = INS_ork;
                 }
                 else
                 {
-                    ins = INS_ork;
+                    ins = INS_ogrk;
                 }
             }
             break;
